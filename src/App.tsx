@@ -1,0 +1,288 @@
+import { useState } from "react";
+import { PostSessionDrawer } from "./components/PostSessionDrawer";
+import { motion } from "framer-motion";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useTimeState } from "./hooks/useTimeState";
+import { useVerse } from "./hooks/useVerse";
+import { timeStates } from "./data/sessionContent";
+import { getVerseContent, getVideoUrl } from "./data/getVerseContent";
+import type { TimeState } from "./types";
+
+// Animation variants
+const fadeIn = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1 },
+  transition: { duration: 1.5 },
+};
+
+const slideInFromLeft = {
+  initial: { opacity: 0, x: -20 },
+  animate: { opacity: 0.9, x: 0 },
+  transition: { duration: 0.6, delay: 0.2 },
+};
+
+const slideInFromRight = {
+  initial: { opacity: 0, x: 20 },
+  animate: { opacity: 0.9, x: 0 },
+  transition: { duration: 0.6, delay: 0.2 },
+};
+
+const slideUp = (delay: number) => ({
+  initial: { opacity: 0, y: 20 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.8, delay },
+});
+
+// Helper to get verse styling based on time state
+const getVerseClassName = (timeState: TimeState) => {
+  const base = "leading-[0.95] mb-6 md:mb-8 transition-all duration-1000";
+  if (timeState === "night") return `${base} neon-text`;
+  return `${base} text-stroke`;
+};
+
+// Background Layer Component
+function BackgroundLayer({ timeState, config }: { timeState: TimeState; config: typeof timeStates[TimeState] }) {
+  return (
+    <>
+      <motion.div
+        key={timeState}
+        {...fadeIn}
+        className="fixed inset-0 bg-cover bg-center"
+        style={{ backgroundImage: `url(${config.backgroundImage})` }}
+      />
+      <motion.div
+        key={`overlay-${timeState}`}
+        {...fadeIn}
+        className="fixed inset-0"
+        style={{ backgroundColor: config.overlay }}
+      />
+      <div className="noise-texture fixed inset-0" />
+      <div className="film-grain fixed inset-0" />
+    </>
+  );
+}
+
+// Top Navigation Component
+function TopNav({ formattedTime, colors }: { formattedTime: string; colors: typeof timeStates[TimeState]["colors"] }) {
+  return (
+    <nav className="fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-4 md:px-8 py-4 md:py-6 transition-colors duration-1000 backdrop-blur-sm bg-black/10">
+      <motion.div
+        {...slideInFromLeft}
+        className="uppercase tracking-widest font-mono"
+        style={{ color: colors.text, fontSize: "0.75rem" }}
+      >
+        [ COLOSSIANS ]
+      </motion.div>
+      <motion.div
+        {...slideInFromRight}
+        className="font-mono tracking-tight tabular-nums"
+        style={{ color: colors.text, fontSize: "1.25rem" }}
+      >
+        {formattedTime}
+      </motion.div>
+    </nav>
+  );
+}
+
+// Verse Display Component
+function VerseDisplay({
+  verse,
+  dayNumber,
+  isToday,
+  timeState,
+  colors,
+  onPrevious,
+  onNext,
+  onToday,
+}: {
+  verse: { text: string; reference: string };
+  dayNumber: number;
+  isToday: boolean;
+  timeState: TimeState;
+  colors: typeof timeStates[TimeState]["colors"];
+  onPrevious: () => void;
+  onNext: () => void;
+  onToday: () => void;
+}) {
+  return (
+    <div className="max-w-5xl w-full text-center">
+      {/* State Label */}
+      <motion.div
+        key={`label-${timeState}`}
+        {...slideUp(0.3)}
+        className="font-mono uppercase tracking-[0.3em] mb-4 md:mb-6"
+        style={{ color: colors.text, fontSize: "clamp(0.75rem, 2vw, 1rem)" }}
+      >
+        {timeStates[timeState].name}
+      </motion.div>
+
+      {/* Verse Text */}
+      <motion.h1
+        key={`verse-${verse.text}`}
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 1, delay: 0.4 }}
+        className={getVerseClassName(timeState)}
+        style={{
+          color: colors.text,
+          fontSize: "clamp(2rem, 8vw, 6rem)",
+          fontFamily: "'Bebas Neue', 'Impact', sans-serif",
+          letterSpacing: "-0.03em",
+        }}
+      >
+        {verse.text}
+      </motion.h1>
+
+      {/* Reference with Navigation */}
+      <motion.div
+        key={`ref-${verse.reference}`}
+        {...slideUp(0.6)}
+        className="flex items-center justify-center gap-4"
+      >
+        <button
+          onClick={onPrevious}
+          className="p-3 opacity-70 hover:opacity-100 transition-all rounded-full backdrop-blur-sm hover:scale-110"
+          style={{ 
+            color: colors.text,
+            backgroundColor: "rgba(0, 0, 0, 0.3)"
+          }}
+          aria-label="Previous day"
+        >
+          <ChevronLeft className="w-6 h-6" />
+        </button>
+        <div
+          className="font-mono tracking-[0.5em] uppercase px-6 py-3 rounded-lg backdrop-blur-sm"
+          style={{ 
+            color: colors.text, 
+            fontSize: "clamp(1rem, 3vw, 1.5rem)",
+            backgroundColor: "rgba(0, 0, 0, 0.4)",
+            textShadow: "2px 2px 8px rgba(0, 0, 0, 0.8)"
+          }}
+        >
+          {verse.reference}
+        </div>
+        <button
+          onClick={onNext}
+          className="p-3 opacity-70 hover:opacity-100 transition-all rounded-full backdrop-blur-sm hover:scale-110"
+          style={{ 
+            color: colors.text,
+            backgroundColor: "rgba(0, 0, 0, 0.3)"
+          }}
+          aria-label="Next day"
+        >
+          <ChevronRight className="w-6 h-6" />
+        </button>
+      </motion.div>
+
+      {/* Day Indicator */}
+      <motion.div {...slideUp(0.8)} className="mt-4">
+        {isToday ? (
+          <span
+            className="font-mono uppercase tracking-widest px-4 py-2 rounded-full backdrop-blur-sm inline-block"
+            style={{ 
+              color: colors.text, 
+              fontSize: "0.7rem",
+              backgroundColor: "rgba(0, 0, 0, 0.4)",
+              textShadow: "1px 1px 4px rgba(0, 0, 0, 0.8)"
+            }}
+          >
+            DAY {dayNumber} OF 95
+          </span>
+        ) : (
+          <button
+            onClick={onToday}
+            className="font-mono uppercase tracking-widest px-4 py-2 rounded-full backdrop-blur-sm hover:scale-105 transition-all underline underline-offset-4"
+            style={{ 
+              color: colors.text, 
+              fontSize: "0.7rem",
+              backgroundColor: "rgba(0, 0, 0, 0.4)",
+              textShadow: "1px 1px 4px rgba(0, 0, 0, 0.8)"
+            }}
+          >
+            BACK TO TODAY
+          </button>
+        )}
+      </motion.div>
+    </div>
+  );
+}
+
+// Post Session Button Component
+function PostSessionButton({
+  isVisible,
+  colors,
+  onClick,
+}: {
+  isVisible: boolean;
+  colors: typeof timeStates[TimeState]["colors"];
+  onClick: () => void;
+}) {
+  if (!isVisible) return null;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 50 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, delay: 0.8 }}
+      className="fixed bottom-0 left-0 right-0 z-50 flex justify-center pb-6"
+    >
+      <button
+        onClick={onClick}
+        className="group relative overflow-hidden"
+        style={{ backgroundColor: colors.text, color: colors.bg }}
+      >
+        <div className="px-8 py-4 font-mono uppercase tracking-[0.2em] flex items-center gap-3 transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
+          <span style={{ fontSize: "0.875rem" }}>POST SESSION</span>
+          <span className="text-lg transition-transform duration-300 group-hover:rotate-90">
+            [ + ]
+          </span>
+        </div>
+        <div className="noise-texture absolute inset-0 opacity-20" />
+      </button>
+    </motion.div>
+  );
+}
+
+export default function App() {
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const { timeState, formattedTime } = useTimeState();
+  const { verse, dayNumber, isToday, goToNextDay, goToPreviousDay, goToToday } = useVerse();
+
+  const config = timeStates[timeState];
+  const content = getVerseContent(verse.reference, timeState);
+  const videoUrl = getVideoUrl(verse.reference);
+
+  return (
+    <div className="relative min-h-screen overflow-hidden">
+      <BackgroundLayer timeState={timeState} config={config} />
+      <TopNav formattedTime={formattedTime} colors={config.colors} />
+
+      <main className="relative z-10 flex flex-col items-center justify-center min-h-screen px-4 md:px-8 pb-32 pt-20">
+        <VerseDisplay
+          verse={verse}
+          dayNumber={dayNumber}
+          isToday={isToday}
+          timeState={timeState}
+          colors={config.colors}
+          onPrevious={goToPreviousDay}
+          onNext={goToNextDay}
+          onToday={goToToday}
+        />
+      </main>
+
+      <PostSessionButton
+        isVisible={!isDrawerOpen}
+        colors={config.colors}
+        onClick={() => setIsDrawerOpen(true)}
+      />
+
+      <PostSessionDrawer
+        isOpen={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+        content={content}
+        verseReference={verse.reference}
+        videoUrl={videoUrl}
+      />
+    </div>
+  );
+}
