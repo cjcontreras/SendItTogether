@@ -9,12 +9,6 @@ import { getVerseContent, getVideoUrl } from "./data/getVerseContent";
 import type { TimeState } from "./types";
 
 // Animation variants
-const fadeIn = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1 },
-  transition: { duration: 1.5 },
-};
-
 const slideInFromLeft = {
   initial: { opacity: 0, x: -20 },
   animate: { opacity: 0.9, x: 0 },
