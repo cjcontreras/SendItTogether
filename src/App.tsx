@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { PostSessionDrawer } from "./components/PostSessionDrawer";
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -40,24 +40,72 @@ const getVerseClassName = (timeState: TimeState) => {
   return `${base} text-stroke`;
 };
 
-// Background Layer Component
+// Background Layer Component with rotating images
 function BackgroundLayer({ timeState, config }: { timeState: TimeState; config: typeof timeStates[TimeState] }) {
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const images = config.backgroundImages;
+
+  useEffect(() => {
+    // Rotate through images every 8 seconds
+    const interval = setInterval(() => {
+      setCurrentImageIndex((prev) => (prev + 1) % images.length);
+    }, 8000);
+
+    return () => clearInterval(interval);
+  }, [images.length]);
+
+  // Reset to first image (BMX) when time state changes
+  useEffect(() => {
+    setCurrentImageIndex(0);
+  }, [timeState]);
+
   return (
     <>
-      <motion.div
-        key={timeState}
-        {...fadeIn}
-        className="fixed inset-0 bg-cover bg-center"
-        style={{ backgroundImage: `url(${config.backgroundImage})` }}
-      />
+      {/* Render all images with opacity transitions for smooth crossfade */}
+      {images.map((image, index) => (
+        <motion.div
+          key={`${timeState}-${index}`}
+          initial={{ opacity: index === 0 ? 1 : 0 }}
+          animate={{ opacity: index === currentImageIndex ? 1 : 0 }}
+          transition={{ duration: 2, ease: "easeInOut" }}
+          className="fixed inset-0 bg-cover bg-center"
+          style={{ backgroundImage: `url(${image})` }}
+        />
+      ))}
       <motion.div
         key={`overlay-${timeState}`}
-        {...fadeIn}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 1.5 }}
         className="fixed inset-0"
         style={{ backgroundColor: config.overlay }}
       />
       <div className="noise-texture fixed inset-0" />
       <div className="film-grain fixed inset-0" />
+      
+      {/* Sport indicator dots */}
+      <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-30 flex gap-2">
+        {images.map((_, index) => (
+          <button
+            key={index}
+            onClick={() => setCurrentImageIndex(index)}
+            className="group relative"
+            aria-label={`View ${['BMX', 'Skateboarding', 'Mountain Bike', 'Motocross'][index]} background`}
+          >
+            <div
+              className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                index === currentImageIndex
+                  ? 'bg-white scale-125'
+                  : 'bg-white/40 hover:bg-white/60'
+              }`}
+            />
+            {/* Tooltip on hover */}
+            <span className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-2 py-1 bg-black/80 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+              {['BMX', 'Skate', 'MTB', 'Moto'][index]}
+            </span>
+          </button>
+        ))}
+      </div>
     </>
   );
 }
@@ -68,10 +116,26 @@ function TopNav({ formattedTime, colors }: { formattedTime: string; colors: type
     <nav className="fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-4 md:px-8 py-4 md:py-6 transition-colors duration-1000 backdrop-blur-sm bg-black/10">
       <motion.div
         {...slideInFromLeft}
-        className="uppercase tracking-widest font-mono"
-        style={{ color: colors.text, fontSize: "0.75rem" }}
+        className="flex items-center gap-3"
       >
-        [ COLOSSIANS ]
+        <a 
+          href="https://www.sendittogether.com/" 
+          target="_blank" 
+          rel="noopener noreferrer"
+          className="transition-transform hover:scale-105 active:scale-95"
+        >
+          <img 
+            src="/small_logo.jpeg" 
+            alt="Send It Together" 
+            className="h-12 md:h-14 w-auto rounded-lg shadow-xl ring-2 ring-white/20"
+          />
+        </a>
+        <span
+          className="uppercase tracking-widest font-mono hidden sm:inline"
+          style={{ color: colors.text, fontSize: "0.75rem" }}
+        >
+          [ COLOSSIANS ]
+        </span>
       </motion.div>
       <motion.div
         {...slideInFromRight}

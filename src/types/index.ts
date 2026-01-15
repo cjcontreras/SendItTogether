@@ -8,7 +8,7 @@ export interface TimeStateConfig {
     text: string;
     accent: string;
   };
-  backgroundImage: string;
+  backgroundImages: string[];
   overlay: string;
 }
 

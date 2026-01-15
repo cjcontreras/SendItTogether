@@ -52,6 +52,51 @@ The night isn't just for rest—it's for reflection. For acknowledging the grind
   },
 };
 
+// Import local images
+import bmxMorning from "../assets/bmx/morning.jpg";
+import bmxDay from "../assets/bmx/day.jpg";
+import bmxEvening from "../assets/bmx/evening.jpg";
+import motoMorning from "../assets/moto/morning.jpg";
+import motoDay from "../assets/moto/day.jpg";
+import motoEvening from "../assets/moto/evening.jpg";
+import mtbMorning from "../assets/mtb/morning.jpg";
+import mtbDay from "../assets/mtb/day.jpg";
+import mtbEvening from "../assets/mtb/evening.jpg";
+
+// Action sports background images - BMX first, then others
+export const actionSportsImages = {
+  morning: [
+    // BMX - Morning
+    bmxMorning,
+    // Skateboarding - Bowl/Morning (placeholder - add to assets/skate/morning.jpg)
+    "https://images.unsplash.com/photo-1666602707815-dad6d842f03b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1920",
+    // Mountain Bike - Morning
+    mtbMorning,
+    // Motocross - Morning
+    motoMorning,
+  ],
+  afternoon: [
+    // BMX - Day
+    bmxDay,
+    // Skateboarding - Day (placeholder - add to assets/skate/day.jpg)
+    "https://images.unsplash.com/photo-1761772595726-ade49369a889?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1920",
+    // Mountain Bike - Day
+    mtbDay,
+    // Motocross - Day
+    motoDay,
+  ],
+  night: [
+    // BMX - Evening
+    bmxEvening,
+    // Skateboarding - Evening (placeholder - add to assets/skate/evening.jpg)
+    "https://images.unsplash.com/photo-1765979275052-84deea336dd2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1920",
+    // Mountain Bike - Evening
+    mtbEvening,
+    // Motocross - Evening
+    motoEvening,
+  ],
+};
+
 // Time state configurations
 export const timeStates: Record<TimeState, {
   name: string;
@@ -61,7 +106,7 @@ export const timeStates: Record<TimeState, {
     text: string;
     accent: string;
   };
-  backgroundImage: string;
+  backgroundImages: string[];
   overlay: string;
 }> = {
   morning: {
@@ -72,8 +117,7 @@ export const timeStates: Record<TimeState, {
       text: "#1A1A1A",
       accent: "#9DB4C8",
     },
-    backgroundImage:
-      "https://images.unsplash.com/photo-1666602707815-dad6d842f03b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxlbXB0eSUyMHNrYXRlYm9hcmQlMjBib3dsJTIwbW9ybmluZ3xlbnwxfHx8fDE3Njc5OTA0OTd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+    backgroundImages: actionSportsImages.morning,
     overlay: "rgba(232, 237, 242, 0.3)",
   },
   afternoon: {
@@ -84,8 +128,7 @@ export const timeStates: Record<TimeState, {
       text: "#FFFFFF",
       accent: "#FFD700",
     },
-    backgroundImage:
-      "https://images.unsplash.com/photo-1761772595726-ade49369a889?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxza2F0ZWJvYXJkJTIwZmlzaGV5ZSUyMGdyaW5kJTIwYWN0aW9ufGVufDF8fHx8MTc2Nzk5MDQ5N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+    backgroundImages: actionSportsImages.afternoon,
     overlay: "rgba(26, 26, 26, 0.5)",
   },
   night: {
@@ -96,8 +139,7 @@ export const timeStates: Record<TimeState, {
       text: "#39FF14",
       accent: "#8B5CF6",
     },
-    backgroundImage:
-      "https://images.unsplash.com/photo-1765979275052-84deea336dd2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxza2F0ZWJvYXJkJTIwbmlnaHQlMjBzdHJlZXRsaWdodHxlbnwxfHx8fDE3Njc5OTA0OTd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+    backgroundImages: actionSportsImages.night,
     overlay: "rgba(10, 10, 10, 0.7)",
   },
 };
