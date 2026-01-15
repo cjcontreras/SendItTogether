@@ -201,14 +201,16 @@ export function PostSessionDrawer({
                 </h3>
                 <div className="space-y-3">
                   <a
-                    href="#"
+                    href="https://ig.me/j/AbaElz9nevqsNUtU/"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="flex flex-col p-4 bg-white rounded-xl border border-stone-200 hover:border-stone-400 hover:shadow-md transition-all group"
                   >
                     <span className="text-sm font-medium text-stone-900 mb-1">
-                      Join the group
+                      Join our Instagram group
                     </span>
                     <span className="text-xs text-stone-500">
-                      Connect with others in the community for support and accountability
+                      Connect with the community on Instagram for support and accountability
                     </span>
                   </a>
                   <a
