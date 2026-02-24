@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { PostSessionDrawer } from "./components/PostSessionDrawer";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTimeState } from "./hooks/useTimeState";
 import { useVerse } from "./hooks/useVerse";
@@ -78,13 +78,13 @@ function BackgroundLayer({ timeState, config }: { timeState: TimeState; config: 
       <div className="film-grain fixed inset-0" />
       
       {/* Sport indicator dots */}
-      <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-30 flex gap-2">
+      <div className="fixed bottom-16 left-1/2 -translate-x-1/2 z-30 flex gap-2">
         {images.map((_, index) => (
           <button
             key={index}
             onClick={() => setCurrentImageIndex(index)}
             className="group relative"
-            aria-label={`View ${['BMX', 'Skateboarding', 'Mountain Bike', 'Motocross'][index]} background`}
+            aria-label={`View ${['BMX', 'Skateboarding', 'Mountain Bike', 'Dirt Bike'][index]} background`}
           >
             <div
               className={`w-2 h-2 rounded-full transition-all duration-300 ${
@@ -95,7 +95,7 @@ function BackgroundLayer({ timeState, config }: { timeState: TimeState; config: 
             />
             {/* Tooltip on hover */}
             <span className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-2 py-1 bg-black/80 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
-              {['BMX', 'Skate', 'MTB', 'Moto'][index]}
+              {['BMX', 'Skate', 'MTB', 'Dirt Bike'][index]}
             </span>
           </button>
         ))}
@@ -146,6 +146,7 @@ function TopNav({ formattedTime, colors }: { formattedTime: string; colors: type
 function VerseDisplay({
   verse,
   dayNumber,
+  totalVerses,
   isToday,
   timeState,
   colors,
@@ -155,6 +156,7 @@ function VerseDisplay({
 }: {
   verse: { text: string; reference: string };
   dayNumber: number;
+  totalVerses: number;
   isToday: boolean;
   timeState: TimeState;
   colors: typeof timeStates[TimeState]["colors"];
@@ -183,7 +185,7 @@ function VerseDisplay({
         className={getVerseClassName(timeState)}
         style={{
           color: colors.text,
-          fontSize: "clamp(2rem, 8vw, 6rem)",
+          fontSize: "clamp(1.5rem, 5vw, 4rem)",
           fontFamily: "'Bebas Neue', 'Impact', sans-serif",
           letterSpacing: "-0.03em",
         }}
@@ -191,7 +193,7 @@ function VerseDisplay({
         {verse.text}
       </motion.h1>
 
-      {/* Reference with Navigation */}
+      {/* Reference with Navigation + Day Info */}
       <motion.div
         key={`ref-${verse.reference}`}
         {...slideUp(0.6)}
@@ -200,7 +202,7 @@ function VerseDisplay({
         <button
           onClick={onPrevious}
           className="p-3 opacity-70 hover:opacity-100 transition-all rounded-full backdrop-blur-sm hover:scale-110"
-          style={{ 
+          style={{
             color: colors.text,
             backgroundColor: "rgba(0, 0, 0, 0.3)"
           }}
@@ -209,20 +211,34 @@ function VerseDisplay({
           <ChevronLeft className="w-6 h-6" />
         </button>
         <div
-          className="font-mono tracking-[0.5em] uppercase px-6 py-3 rounded-lg backdrop-blur-sm"
-          style={{ 
-            color: colors.text, 
-            fontSize: "clamp(1rem, 3vw, 1.5rem)",
+          className="font-mono uppercase px-6 py-3 rounded-lg backdrop-blur-sm flex flex-col items-center gap-1"
+          style={{
+            color: colors.text,
             backgroundColor: "rgba(0, 0, 0, 0.4)",
             textShadow: "2px 2px 8px rgba(0, 0, 0, 0.8)"
           }}
         >
-          {verse.reference}
+          <span className="tracking-[0.5em]" style={{ fontSize: "clamp(1rem, 3vw, 1.5rem)" }}>
+            {verse.reference}
+          </span>
+          {isToday ? (
+            <span className="tracking-widest" style={{ fontSize: "0.6rem", opacity: 0.7 }}>
+              DAY {dayNumber} OF {totalVerses}
+            </span>
+          ) : (
+            <button
+              onClick={onToday}
+              className="tracking-widest hover:opacity-100 transition-opacity underline underline-offset-2"
+              style={{ fontSize: "0.6rem", opacity: 0.7 }}
+            >
+              &#8617; BACK TO TODAY
+            </button>
+          )}
         </div>
         <button
           onClick={onNext}
           className="p-3 opacity-70 hover:opacity-100 transition-all rounded-full backdrop-blur-sm hover:scale-110"
-          style={{ 
+          style={{
             color: colors.text,
             backgroundColor: "rgba(0, 0, 0, 0.3)"
           }}
@@ -231,35 +247,64 @@ function VerseDisplay({
           <ChevronRight className="w-6 h-6" />
         </button>
       </motion.div>
+    </div>
+  );
+}
 
-      {/* Day Indicator */}
-      <motion.div {...slideUp(0.8)} className="mt-4">
-        {isToday ? (
-          <span
-            className="font-mono uppercase tracking-widest px-4 py-2 rounded-full backdrop-blur-sm inline-block"
-            style={{ 
-              color: colors.text, 
-              fontSize: "0.7rem",
-              backgroundColor: "rgba(0, 0, 0, 0.4)",
-              textShadow: "1px 1px 4px rgba(0, 0, 0, 0.8)"
-            }}
-          >
-            DAY {dayNumber} OF 95
-          </span>
-        ) : (
-          <button
-            onClick={onToday}
-            className="font-mono uppercase tracking-widest px-4 py-2 rounded-full backdrop-blur-sm hover:scale-105 transition-all underline underline-offset-4"
-            style={{ 
-              color: colors.text, 
-              fontSize: "0.7rem",
-              backgroundColor: "rgba(0, 0, 0, 0.4)",
-              textShadow: "1px 1px 4px rgba(0, 0, 0, 0.8)"
-            }}
-          >
-            BACK TO TODAY
-          </button>
-        )}
+// Warm Up Button Component (top of page, mirrors Post Session style)
+function WarmUpButton({
+  isVisible,
+  colors,
+}: {
+  isVisible: boolean;
+  colors: typeof timeStates[TimeState]["colors"];
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  if (!isVisible) return null;
+
+  return (
+    <div className="fixed top-0 left-0 right-0 z-30 flex flex-col items-center pointer-events-none" style={{ paddingTop: "5rem" }}>
+      <motion.div
+        initial={{ opacity: 0, y: -30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, delay: 0.8 }}
+        className="flex flex-col items-center pointer-events-auto"
+      >
+        <button
+          onClick={() => setIsOpen((prev) => !prev)}
+          className="group relative overflow-hidden"
+          style={{ backgroundColor: colors.text, color: colors.bg }}
+        >
+          <div className="px-6 py-3 font-mono uppercase tracking-[0.2em] flex items-center gap-3 transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
+            <span style={{ fontSize: "0.8rem" }}>WARM UP</span>
+            <span className="text-base">{isOpen ? "\u00d7" : "+"}</span>
+          </div>
+          <div className="noise-texture absolute inset-0 opacity-20" />
+        </button>
+        <AnimatePresence>
+          {isOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.3, ease: "easeInOut" }}
+              className="overflow-hidden w-screen flex justify-center"
+            >
+              <p
+                className="font-mono max-w-md text-center px-6 py-4 mt-2 rounded-lg mx-4 shadow-lg"
+                style={{
+                  color: "#1a1a1a",
+                  fontSize: "0.7rem",
+                  lineHeight: 1.7,
+                  backgroundColor: "rgba(255, 255, 255, 0.95)",
+                }}
+              >
+                Take a moment to pray for the Lord to meet us in His word, helping us to see more clearly who He is, who we are, what Christ has done for us, and how it will give us wisdom and direction in our daily lives.
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </motion.div>
     </div>
   );
@@ -304,7 +349,7 @@ function PostSessionButton({
 export default function App() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const { timeState, formattedTime } = useTimeState();
-  const { verse, dayNumber, isToday, goToNextDay, goToPreviousDay, goToToday } = useVerse();
+  const { verse, dayNumber, totalVerses, isToday, goToNextDay, goToPreviousDay, goToToday } = useVerse();
 
   const config = timeStates[timeState];
   const content = getVerseContent(verse.reference, timeState);
@@ -314,11 +359,13 @@ export default function App() {
     <div className="relative min-h-screen overflow-hidden">
       <BackgroundLayer timeState={timeState} config={config} />
       <TopNav formattedTime={formattedTime} colors={config.colors} />
+      <WarmUpButton isVisible={!isDrawerOpen} colors={config.colors} />
 
       <main className="relative z-10 flex flex-col items-center justify-center min-h-screen px-4 md:px-8 pb-32 pt-20">
         <VerseDisplay
           verse={verse}
           dayNumber={dayNumber}
+          totalVerses={totalVerses}
           isToday={isToday}
           timeState={timeState}
           colors={config.colors}
